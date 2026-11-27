@@ -7,6 +7,7 @@ import { DashboardPage } from '../pages/dashboard/index.tsx'
 import { LoginPage } from '../pages/login/index.tsx'
 import { PlansPage } from '../pages/plans/index.tsx'
 import { SalonsPage } from '../pages/salons/index.tsx'
+import { UpgradeRequestsPage } from '../pages/upgrade-requests/index.tsx'
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -19,8 +20,9 @@ export const AppRoutes: React.FC = () => {
         <Route element={<SuperLayout />}>
           <Route index element={<DashboardPage />} />
           <Route path="plans" element={<PlansPage />} />
-          <Route path="activity-logs" element={<ActivityLogsPage />} />
+          <Route path="upgrade-requests" element={<UpgradeRequestsPage />} />
           <Route path="salons" element={<SalonsPage />} />
+          <Route path="activity-logs" element={<ActivityLogsPage />} />
         </Route>
       </Route>
 

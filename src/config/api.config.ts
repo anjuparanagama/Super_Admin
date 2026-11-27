@@ -24,5 +24,8 @@ export const API_ENDPOINTS = {
     ACTIVITY_STATS: '/api/v1/super-admin/activity-logs/stats',
     SALONS: '/api/v1/super-admin/salons',
     ASSIGN_PLAN: (salonId: string) => `/api/v1/super-admin/salons/${salonId}/assign-plan`,
+    UPGRADE_REQUESTS: '/api/v1/super-admin/plan-upgrade-requests',
+    CONFIRM_UPGRADE_REQUEST: (requestId: string) =>
+      `/api/v1/super-admin/plan-upgrade-requests/${requestId}/confirm`,
   },
 } as const

@@ -51,8 +51,9 @@ export const DashboardPage: React.FC = () => {
     setReloadKey((k) => k + 1)
   }
 
-  const formatCurrency = (val: number) => {
-    return `LKR ${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  const formatCurrency = (val: number | string | undefined | null) => {
+    const num = typeof val === 'number' ? val : Number(val || 0)
+    return `LKR ${(isNaN(num) ? 0 : num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
   }
 
   const getDeviceIcon = (deviceType?: string | null) => {
@@ -70,21 +71,6 @@ export const DashboardPage: React.FC = () => {
     )
   }
 
-  if (error && !stats) {
-    return (
-      <div className="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex flex-col gap-3">
-        <div className="font-semibold text-sm">Failed to load Dashboard data</div>
-        <div className="text-xs">{error}</div>
-        <button
-          onClick={handleRefresh}
-          className="self-start px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium rounded-xl transition-colors cursor-pointer"
-        >
-          Retry
-        </button>
-      </div>
-    )
-  }
-
   const desktopCount = stats?.devices_breakdown?.Desktop || 0
   const mobileCount = stats?.devices_breakdown?.Mobile || 0
   const tabletCount = stats?.devices_breakdown?.Tablet || 0
@@ -96,6 +82,23 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-8">
+      {/* Error alert banner if fetch failed */}
+      {error && (
+        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-300 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-2 h-2 rounded-full bg-rose-400 animate-ping" />
+            <span className="text-xs">
+              <strong>Notice:</strong> {error}
+            </span>
+          </div>
+          <button
+            onClick={handleRefresh}
+            className="px-3 py-1.5 bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer shrink-0"
+          >
+            Retry Connection
+          </button>
+        </div>
+      )}
       {/* Welcome Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800">
         <div>

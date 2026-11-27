@@ -14,6 +14,10 @@ export interface SuperAdminSalon {
   current_plan_code?: string | null
   subscription_status?: string | null
   billing_cycle?: string | null
+  pending_upgrade_plan?: string | null
+  pending_upgrade_cycle?: string | null
+  pending_upgrade_notes?: string | null
+  pending_upgrade_requested_at?: string | null
 }
 
 export interface SuperAdminSalonListResponse {

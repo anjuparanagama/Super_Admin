@@ -76,9 +76,18 @@ export const SalonsPage: React.FC = () => {
 
   const handleOpenAssign = (salon: SuperAdminSalon) => {
     setSelectedSalon(salon)
-    const matchingPlan = plans.find((p) => p.name === salon.current_plan_name)
-    setSelectedPlanId(matchingPlan ? matchingPlan.id : (plans[0]?.id || ''))
-    setBillingCycle((salon.billing_cycle as 'monthly' | 'yearly') || 'monthly')
+    const requestedPlan = salon.pending_upgrade_plan
+      ? plans.find((p) => p.name.toLowerCase() === salon.pending_upgrade_plan?.toLowerCase())
+      : null
+
+    if (requestedPlan) {
+      setSelectedPlanId(requestedPlan.id)
+      setBillingCycle((salon.pending_upgrade_cycle as 'monthly' | 'yearly') || 'monthly')
+    } else {
+      const matchingPlan = plans.find((p) => p.name === salon.current_plan_name)
+      setSelectedPlanId(matchingPlan ? matchingPlan.id : (plans[0]?.id || ''))
+      setBillingCycle((salon.billing_cycle as 'monthly' | 'yearly') || 'monthly')
+    }
     setIsAssignModalOpen(true)
   }
 
@@ -243,7 +252,22 @@ export const SalonsPage: React.FC = () => {
 
                     {/* Plan */}
                     <td className="py-4 px-4">
-                      {salon.current_plan_name ? (
+                      {salon.pending_upgrade_plan ? (
+                        <div className="space-y-1">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 animate-pulse">
+                            <Sparkles className="w-2.5 h-2.5" />
+                            Req: {salon.pending_upgrade_plan} ({salon.pending_upgrade_cycle || 'monthly'})
+                          </span>
+                          <div className="text-[10px] text-slate-400">
+                            Current: {salon.current_plan_name || 'None'}
+                          </div>
+                          {salon.pending_upgrade_notes && (
+                            <div className="text-[10px] text-amber-300/80 italic max-w-[200px] truncate" title={salon.pending_upgrade_notes}>
+                              Note: {salon.pending_upgrade_notes}
+                            </div>
+                          )}
+                        </div>
+                      ) : salon.current_plan_name ? (
                         <div>
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
                             <Sparkles className="w-2.5 h-2.5" />
@@ -323,7 +347,7 @@ export const SalonsPage: React.FC = () => {
                     <div>
                       <div className="text-xs font-semibold">{p.name}</div>
                       <div className="text-[10px] text-slate-400">
-                        {p.max_branches} branch(es) · up to {p.max_staff} staff
+                        Up to {p.max_staff} staff · {p.max_services} services
                       </div>
                     </div>
                   </div>

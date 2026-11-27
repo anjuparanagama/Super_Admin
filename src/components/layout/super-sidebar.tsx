@@ -5,6 +5,7 @@ import {
   CreditCard,
   LayoutDashboard,
   LogOut,
+  PhoneCall,
   ShieldAlert,
   Store,
 } from 'lucide-react'
@@ -19,9 +20,10 @@ interface NavItem {
 
 const navigation: NavItem[] = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
+  { name: 'Plan Change Requests', href: '/upgrade-requests', icon: PhoneCall },
   { name: 'Pricing Plans', href: '/plans', icon: CreditCard },
-  { name: 'Visitor & Activity Logs', href: '/activity-logs', icon: Activity },
   { name: 'Salons & Tenants', href: '/salons', icon: Store },
+  { name: 'Visitor & Activity Logs', href: '/activity-logs', icon: Activity },
 ]
 
 export const SuperSidebar: React.FC = () => {
