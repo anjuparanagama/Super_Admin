@@ -125,6 +125,12 @@ export const SYSTEM_PAGE_CATEGORIES: SystemPageCategory[] = [
         name: 'Service Category Organization',
         description: 'Group treatments by Hair, Nails, Facial, Bridal, and Spa categories',
       },
+      {
+        id: 'share_service_catalog',
+        name: 'Share Service Catalog Link',
+        description: 'Generate & share public service catalog links via WhatsApp and social media',
+        isProOnly: true,
+      },
     ],
   },
   {
@@ -142,6 +148,12 @@ export const SYSTEM_PAGE_CATEGORIES: SystemPageCategory[] = [
         id: 'products_alerts',
         name: 'Low-Stock Automatic Alerts',
         description: 'Real-time warning alerts when inventory drops below safe reorder threshold',
+      },
+      {
+        id: 'share_product_catalog',
+        name: 'Share Product Catalog Link',
+        description: 'Generate & share public retail product catalog links via WhatsApp and social media',
+        isProOnly: true,
       },
     ],
   },
