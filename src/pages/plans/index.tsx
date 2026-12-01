@@ -184,7 +184,8 @@ export const SYSTEM_PAGE_CATEGORIES: SystemPageCategory[] = [
       {
         id: 'staff_management',
         name: 'Staff & Stylist Management',
-        description: 'Stylist roster, roles (Owner, Manager, Stylist), phone, and assigned services',
+        description: 'Staff page access, stylist roster, roles, phone, and assigned services (Multi-staff tiers)',
+        isProOnly: true,
       },
       {
         id: 'staff_commissions',
@@ -254,7 +255,8 @@ export const SYSTEM_PAGE_CATEGORIES: SystemPageCategory[] = [
       {
         id: 'role_permissions',
         name: 'Role-based Security & Permissions Matrix',
-        description: 'Fine-grained access controls for cashiers, stylists, and accountants',
+        description: 'Staff Role Settings, Permission Matrix, and Login & Shift Policies for team access control',
+        isProOnly: true,
       },
       {
         id: 'inapp_notifications',
