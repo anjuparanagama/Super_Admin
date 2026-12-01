@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Store,
   Users,
+  Wallet,
 } from 'lucide-react'
 import { useAuth } from '../../context/use-auth.ts'
 
@@ -29,6 +30,7 @@ const navigation: NavItem[] = [
   { name: 'Plan Change Requests', href: '/upgrade-requests', icon: PhoneCall },
   { name: 'Billing & Payments', href: '/billing', icon: Receipt },
   { name: 'Partners & Payouts', href: '/partners', icon: Users },
+  { name: 'Withdrawal Requests', href: '/withdrawal-requests', icon: Wallet },
   { name: 'Announcements & Themes', href: '/announcements', icon: Megaphone },
   { name: 'Visitor & Activity Logs', href: '/activity-logs', icon: Activity },
   { name: 'Super Admin Team', href: '/admins', icon: ShieldCheck },

@@ -12,6 +12,7 @@ import { PartnersPage } from '../pages/partners/index.tsx'
 import { PlansPage } from '../pages/plans/index.tsx'
 import { SalonsPage } from '../pages/salons/index.tsx'
 import { UpgradeRequestsPage } from '../pages/upgrade-requests/index.tsx'
+import { WithdrawalRequestsPage } from '../pages/withdrawal-requests/index.tsx'
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -28,6 +29,7 @@ export const AppRoutes: React.FC = () => {
           <Route path="salons" element={<SalonsPage />} />
           <Route path="billing" element={<BillingPage />} />
           <Route path="partners" element={<PartnersPage />} />
+          <Route path="withdrawal-requests" element={<WithdrawalRequestsPage />} />
           <Route path="announcements" element={<AnnouncementsPage />} />
           <Route path="activity-logs" element={<ActivityLogsPage />} />
           <Route path="admins" element={<AdminsPage />} />

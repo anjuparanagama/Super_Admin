@@ -36,10 +36,14 @@ export const API_ENDPOINTS = {
     BILLING_SUBSCRIPTIONS: '/api/v1/super-admin/billing/subscriptions',
     BILLING_PAYMENTS: '/api/v1/super-admin/billing/payments',
     PARTNERS: '/api/v1/super-admin/partners',
+    PARTNER_BY_ID: (partnerId: string) => `/api/v1/super-admin/partners/${partnerId}`,
     PARTNER_STATUS: (partnerId: string) => `/api/v1/super-admin/partners/${partnerId}/status`,
+    PARTNER_RESET_PASSWORD: (partnerId: string) =>
+      `/api/v1/super-admin/partners/${partnerId}/reset-password`,
     PARTNER_WITHDRAWALS: '/api/v1/super-admin/partners/withdrawals',
     PROCESS_WITHDRAWAL: (withdrawalId: string) =>
       `/api/v1/super-admin/partners/withdrawals/${withdrawalId}/process`,
+    REFERRAL_CONFIG: '/api/v1/super-admin/referral-config',
     ANNOUNCEMENTS: '/api/v1/super-admin/announcements',
     ANNOUNCEMENT_TOGGLE: (id: string) => `/api/v1/super-admin/announcements/${id}/toggle`,
     ANNOUNCEMENT_BY_ID: (id: string) => `/api/v1/super-admin/announcements/${id}`,

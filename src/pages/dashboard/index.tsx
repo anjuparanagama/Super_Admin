@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import {
   Activity,
   ArrowRight,
+  Check,
   CreditCard,
   Laptop,
   Layers,
@@ -12,24 +13,32 @@ import {
   Store,
   Tablet,
   Users,
+  Wallet,
+  XCircle,
 } from 'lucide-react'
 import { StatCard } from '../../components/ui/stat-card.tsx'
 import type { SuperAdminDashboardStats } from '../../interface/dashboard.types.ts'
 import { dashboardService } from '../../services/dashboard.service.ts'
+import { platformService, type SuperAdminWithdrawalItem } from '../../services/platform.service.ts'
 
 export const DashboardPage: React.FC = () => {
   const [stats, setStats] = useState<SuperAdminDashboardStats | null>(null)
+  const [withdrawals, setWithdrawals] = useState<SuperAdminWithdrawalItem[]>([])
+  const [processingWithdrawalId, setProcessingWithdrawalId] = useState<string | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState<number>(0)
 
   useEffect(() => {
     let active = true
-    dashboardService
-      .getDashboardStats()
-      .then((data) => {
+    Promise.all([
+      dashboardService.getDashboardStats(),
+      platformService.getWithdrawals().catch(() => [] as SuperAdminWithdrawalItem[]),
+    ])
+      .then(([data, withdrawalList]) => {
         if (active) {
           setStats(data)
+          setWithdrawals(withdrawalList)
           setError(null)
         }
       })
@@ -49,6 +58,21 @@ export const DashboardPage: React.FC = () => {
   const handleRefresh = () => {
     setLoading(true)
     setReloadKey((k) => k + 1)
+  }
+
+  const handleProcessWithdrawal = async (
+    w: SuperAdminWithdrawalItem,
+    status: 'processed' | 'rejected'
+  ) => {
+    setProcessingWithdrawalId(w.id)
+    try {
+      await platformService.processWithdrawal(w.id, status)
+      setReloadKey((k) => k + 1)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to process withdrawal request.')
+    } finally {
+      setProcessingWithdrawalId(null)
+    }
   }
 
   const formatCurrency = (val: number | string | undefined | null) => {
@@ -313,6 +337,116 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Partner Withdrawal Requests */}
+      <div className="rounded-3xl bg-slate-900 border border-slate-800 p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-800 mb-4">
+          <div className="flex items-center gap-2">
+            <Wallet className="w-4 h-4 text-amber-400" />
+            <h3 className="text-sm font-semibold text-white">Partner Withdrawal Requests</h3>
+            {withdrawals.filter((w) => w.status === 'pending').length > 0 && (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                {withdrawals.filter((w) => w.status === 'pending').length} pending
+              </span>
+            )}
+          </div>
+          <Link
+            to="/withdrawal-requests"
+            className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors"
+          >
+            View all withdrawals →
+          </Link>
+        </div>
+
+        {withdrawals.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="text-slate-400 border-b border-slate-800/60">
+                  <th className="pb-3 font-semibold">Partner</th>
+                  <th className="pb-3 font-semibold">Bank Details</th>
+                  <th className="pb-3 font-semibold">Amount</th>
+                  <th className="pb-3 font-semibold">Status</th>
+                  <th className="pb-3 font-semibold">Requested</th>
+                  <th className="pb-3 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/40">
+                {[
+                  ...withdrawals.filter((w) => w.status === 'pending'),
+                  ...withdrawals.filter((w) => w.status !== 'pending'),
+                ]
+                  .slice(0, 6)
+                  .map((w) => (
+                    <tr key={w.id} className="hover:bg-slate-800/30 transition-colors">
+                      <td className="py-3">
+                        <div className="font-semibold text-white">{w.partner_name}</div>
+                        <div className="text-[11px] text-slate-400">{w.partner_email}</div>
+                      </td>
+                      <td className="py-3 text-slate-300">
+                        <div>
+                          {w.bank_name} · {w.branch_name}
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {w.account_name} ({w.account_number})
+                        </div>
+                      </td>
+                      <td className="py-3 font-mono font-bold text-amber-400">
+                        {w.currency} {Number(w.amount).toLocaleString()}
+                      </td>
+                      <td className="py-3">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                            w.status === 'pending'
+                              ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                              : w.status === 'processed' || w.status === 'approved'
+                                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                                : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                          }`}
+                        >
+                          {w.status}
+                        </span>
+                      </td>
+                      <td className="py-3 text-slate-400">
+                        {new Date(w.created_at).toLocaleDateString()}
+                      </td>
+                      <td className="py-3 text-right">
+                        {w.status === 'pending' ? (
+                          <div className="inline-flex gap-1.5">
+                            <button
+                              type="button"
+                              disabled={processingWithdrawalId === w.id}
+                              onClick={() => handleProcessWithdrawal(w, 'processed')}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1"
+                            >
+                              <Check className="w-3 h-3" />
+                              <span>Mark Paid</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={processingWithdrawalId === w.id}
+                              onClick={() => handleProcessWithdrawal(w, 'rejected')}
+                              className="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-600 disabled:opacity-50 text-rose-400 hover:text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1"
+                            >
+                              <XCircle className="w-3 h-3" />
+                              <span>Reject</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-slate-500 capitalize">{w.status}</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="py-8 text-center text-xs text-slate-400">
+            No partner withdrawal requests submitted yet.
+          </div>
+        )}
       </div>
 
       {/* Recent Activity Stream */}

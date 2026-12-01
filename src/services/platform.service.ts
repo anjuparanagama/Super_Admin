@@ -95,6 +95,14 @@ export interface SuperAdminUserItem {
   created_at: string
 }
 
+export interface ReferralProgramConfig {
+  default_commission_percent: number
+  default_level2_commission_percent: number
+  signup_bonus_amount: number
+  level2_signup_bonus_amount: number
+  min_withdrawal_amount: number
+}
+
 export const platformService = {
   // Billing
   getSubscriptions(status = 'all'): Promise<BillingSubscriptionItem[]> {
@@ -128,9 +136,10 @@ export const platformService = {
     email: string
     phone?: string
     password: string
+    referral_code?: string
     role: 'partner' | 'master_partner'
-    commission_percent: number
-    level2_commission_percent: number
+    commission_percent?: number
+    level2_commission_percent?: number
   }): Promise<SuperAdminPartnerItem> {
     return apiClient(API_ENDPOINTS.SUPER_ADMIN.PARTNERS, {
       method: 'POST',
@@ -139,10 +148,36 @@ export const platformService = {
   },
   updatePartnerStatus(
     partnerId: string,
-    payload: { is_active?: boolean; commission_percent?: number }
+    payload: {
+      full_name?: string
+      phone?: string
+      referral_code?: string
+      role?: 'partner' | 'master_partner'
+      is_active?: boolean
+      commission_percent?: number
+      level2_commission_percent?: number
+    }
   ): Promise<{ success: boolean; message: string }> {
-    return apiClient(API_ENDPOINTS.SUPER_ADMIN.PARTNER_STATUS(partnerId), {
+    return apiClient(API_ENDPOINTS.SUPER_ADMIN.PARTNER_BY_ID(partnerId), {
       method: 'PATCH',
+      body: JSON.stringify(payload),
+    })
+  },
+  resetPartnerPassword(
+    partnerId: string,
+    newPassword: string
+  ): Promise<{ success: boolean; message: string }> {
+    return apiClient(API_ENDPOINTS.SUPER_ADMIN.PARTNER_RESET_PASSWORD(partnerId), {
+      method: 'POST',
+      body: JSON.stringify({ new_password: newPassword }),
+    })
+  },
+  getReferralConfig(): Promise<ReferralProgramConfig> {
+    return apiClient(API_ENDPOINTS.SUPER_ADMIN.REFERRAL_CONFIG)
+  },
+  updateReferralConfig(payload: ReferralProgramConfig): Promise<ReferralProgramConfig> {
+    return apiClient(API_ENDPOINTS.SUPER_ADMIN.REFERRAL_CONFIG, {
+      method: 'PUT',
       body: JSON.stringify(payload),
     })
   },
