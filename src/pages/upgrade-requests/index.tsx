@@ -11,6 +11,7 @@ import {
   Store,
   Check,
   AlertCircle,
+  XCircle,
 } from 'lucide-react'
 import { Modal } from '../../components/ui/modal.tsx'
 import type { PlanUpgradeRequestItem } from '../../interface/upgrade-request.types.ts'
@@ -21,13 +22,18 @@ export const UpgradeRequestsPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
-  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'confirmed'>('all')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'confirmed' | 'rejected'>('all')
   const [search, setSearch] = useState<string>('')
 
   // Confirmation modal state
   const [selectedRequest, setSelectedRequest] = useState<PlanUpgradeRequestItem | null>(null)
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false)
   const [isActivating, setIsActivating] = useState(false)
+
+  // Reject modal state
+  const [isRejectModalOpen, setIsRejectModalOpen] = useState(false)
+  const [rejectReason, setRejectReason] = useState('')
+  const [isRejecting, setIsRejecting] = useState(false)
 
   const [reloadKey, setReloadKey] = useState<number>(0)
 
@@ -74,6 +80,29 @@ export const UpgradeRequestsPage: React.FC = () => {
       setError(err instanceof Error ? err.message : 'Failed to confirm plan activation.')
     } finally {
       setIsActivating(false)
+    }
+  }
+
+  const handleOpenReject = (item: PlanUpgradeRequestItem) => {
+    setSelectedRequest(item)
+    setRejectReason('')
+    setIsRejectModalOpen(true)
+  }
+
+  const handleExecuteReject = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!selectedRequest || !rejectReason.trim()) return
+    setIsRejecting(true)
+    setError(null)
+    try {
+      const res = await upgradeRequestsService.rejectRequest(selectedRequest.id, rejectReason.trim())
+      setSuccessMsg(res.message || 'Plan upgrade request rejected.')
+      setIsRejectModalOpen(false)
+      setReloadKey((k) => k + 1)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to reject request.')
+    } finally {
+      setIsRejecting(false)
     }
   }
 
@@ -152,6 +181,7 @@ export const UpgradeRequestsPage: React.FC = () => {
             { key: 'all' as const, label: 'All Requests', badge: undefined },
             { key: 'pending' as const, label: 'Pending Review', badge: pendingCount },
             { key: 'confirmed' as const, label: 'Confirmed & Active', badge: undefined },
+            { key: 'rejected' as const, label: 'Rejected', badge: undefined },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -283,6 +313,11 @@ export const UpgradeRequestsPage: React.FC = () => {
                           <Check className="w-3 h-3" />
                           Confirmed & Active
                         </span>
+                      ) : req.status === 'rejected' ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                          <XCircle className="w-3 h-3" />
+                          Rejected
+                        </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
                           <Clock className="w-3 h-3" />
@@ -294,15 +329,24 @@ export const UpgradeRequestsPage: React.FC = () => {
                     {/* Actions */}
                     <td className="py-4 px-4 text-right">
                       {req.status === 'pending' ? (
-                        <button
-                          onClick={() => handleOpenConfirm(req)}
-                          className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <PhoneCall className="w-3 h-3" />
-                          <span>Call & Confirm</span>
-                        </button>
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            onClick={() => handleOpenConfirm(req)}
+                            className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <PhoneCall className="w-3 h-3" />
+                            <span>Confirm</span>
+                          </button>
+                          <button
+                            onClick={() => handleOpenReject(req)}
+                            className="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-500/20 font-semibold text-xs transition-all inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <XCircle className="w-3 h-3" />
+                            <span>Reject</span>
+                          </button>
+                        </div>
                       ) : (
-                        <span className="text-[11px] text-slate-500 font-medium">Completed</span>
+                        <span className="text-[11px] text-slate-500 font-medium capitalize">{req.status}</span>
                       )}
                     </td>
                   </tr>
@@ -370,6 +414,48 @@ export const UpgradeRequestsPage: React.FC = () => {
             </button>
           </div>
         </div>
+      </Modal>
+
+      {/* Reject Request Modal */}
+      <Modal
+        isOpen={isRejectModalOpen}
+        onClose={() => setIsRejectModalOpen(false)}
+        title="Reject Plan Upgrade Request"
+        subtitle={selectedRequest ? `${selectedRequest.salon_name} — ${selectedRequest.requested_plan_name}` : ''}
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleExecuteReject} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              Rejection Reason <span className="text-rose-400">*</span>
+            </label>
+            <textarea
+              required
+              minLength={2}
+              rows={3}
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder="e.g. Payment slip not verified / Customer requested cancellation"
+              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
+            />
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+            <button
+              type="button"
+              onClick={() => setIsRejectModalOpen(false)}
+              className="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:text-white cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isRejecting || !rejectReason.trim()}
+              className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs transition cursor-pointer disabled:opacity-50"
+            >
+              {isRejecting ? 'Rejecting...' : 'Reject Request'}
+            </button>
+          </div>
+        </form>
       </Modal>
     </div>
   )

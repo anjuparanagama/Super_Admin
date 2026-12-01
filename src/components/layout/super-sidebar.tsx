@@ -5,9 +5,13 @@ import {
   CreditCard,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   PhoneCall,
+  Receipt,
   ShieldAlert,
+  ShieldCheck,
   Store,
+  Users,
 } from 'lucide-react'
 import { useAuth } from '../../context/use-auth.ts'
 
@@ -20,10 +24,14 @@ interface NavItem {
 
 const navigation: NavItem[] = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-  { name: 'Plan Change Requests', href: '/upgrade-requests', icon: PhoneCall },
-  { name: 'Pricing Plans', href: '/plans', icon: CreditCard },
   { name: 'Salons & Tenants', href: '/salons', icon: Store },
+  { name: 'Pricing Plans', href: '/plans', icon: CreditCard },
+  { name: 'Plan Change Requests', href: '/upgrade-requests', icon: PhoneCall },
+  { name: 'Billing & Payments', href: '/billing', icon: Receipt },
+  { name: 'Partners & Payouts', href: '/partners', icon: Users },
+  { name: 'Announcements & Themes', href: '/announcements', icon: Megaphone },
   { name: 'Visitor & Activity Logs', href: '/activity-logs', icon: Activity },
+  { name: 'Super Admin Team', href: '/admins', icon: ShieldCheck },
 ]
 
 export const SuperSidebar: React.FC = () => {

@@ -29,4 +29,14 @@ export const upgradeRequestsService = {
       method: 'POST',
     })
   },
+
+  async rejectRequest(
+    requestId: string,
+    reason: string
+  ): Promise<{ success: boolean; message: string }> {
+    return apiClient(API_ENDPOINTS.SUPER_ADMIN.REJECT_UPGRADE_REQUEST(requestId), {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    })
+  },
 }
